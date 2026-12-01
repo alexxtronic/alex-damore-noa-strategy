@@ -1,0 +1,229 @@
+:root {
+  --bg: #08090a;
+  --lime: #b8f818;
+  --text: #ffffff;
+  --grey: #8a8f98;
+  --panel: #0e1012;
+  --line: rgba(255, 255, 255, 0.08);
+  --slidev-slide-container-background: transparent;
+  --slidev-transition-duration: 0.6s;
+  --scroll-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background: var(--bg) !important;
+}
+
+/* Only the page paints a background. Everything between it and the slide
+   text stays transparent so the persistent cube canvas (global-bottom,
+   fixed behind the app) shows through, including in the letterbox bands. */
+body,
+#app,
+#page-root,
+#slide-container,
+#slide-content,
+.slidev-slide-content {
+  background: transparent !important;
+}
+
+.slidev-page {
+  background: transparent !important;
+}
+
+.slidev-layout.bare {
+  position: relative;
+  height: 100%;
+  padding: 72px 88px;
+  background: transparent;
+  color: var(--text);
+  font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  font-size: 18px;
+}
+
+.slidev-layout.bare h1 {
+  margin: 0;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  color: var(--text);
+}
+
+.slidev-layout.bare h2 {
+  margin: 0;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.lime {
+  color: var(--lime);
+}
+
+.slide-no {
+  position: absolute;
+  right: 40px;
+  bottom: 32px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--grey);
+}
+
+/* ---------- Slide 1 ---------- */
+.s1 .hero {
+  position: absolute;
+  left: 88px;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 760px;
+}
+
+.s1 .hero h1 {
+  font-size: 96px;
+  text-shadow: 0 0 40px rgba(8, 9, 10, 0.9);
+}
+
+.s1 .hero h2 {
+  margin-top: 36px;
+  font-size: 30px;
+}
+
+.s1 .hero .quiet {
+  margin: 12px 0 0;
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.4;
+  color: var(--grey);
+}
+
+/* First paint only: the headline waits for the cubes to settle. */
+html.intro .s1 .hero > * {
+  animation: hero-in 1.1s var(--scroll-ease) both;
+  animation-delay: 1.1s;
+}
+html.intro .s1 .hero > h2 {
+  animation-delay: 1.3s;
+}
+html.intro .s1 .hero > .quiet {
+  animation-delay: 1.45s;
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Page transition: reads as one continuous scroll ---------- */
+.scroll-up-enter-active,
+.scroll-up-leave-active,
+.scroll-down-enter-active,
+.scroll-down-leave-active {
+  transition:
+    transform var(--slidev-transition-duration) var(--scroll-ease),
+    opacity calc(var(--slidev-transition-duration) * 0.7) ease;
+}
+
+/* The old slide clears quickly, the new one follows a beat later, so the
+   two never sit on top of each other. */
+.scroll-up-leave-active,
+.scroll-down-leave-active {
+  transition:
+    transform var(--slidev-transition-duration) var(--scroll-ease),
+    opacity 0.24s ease;
+}
+
+.scroll-up-enter-active,
+.scroll-down-enter-active {
+  transition-delay: 0.12s;
+}
+
+.scroll-up-enter-from,
+.scroll-down-leave-to {
+  opacity: 0;
+  transform: translateY(42%);
+}
+
+.scroll-up-leave-to,
+.scroll-down-enter-from {
+  opacity: 0;
+  transform: translateY(-42%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-up-enter-active,
+  .scroll-up-leave-active,
+  .scroll-down-enter-active,
+  .scroll-down-leave-active {
+    transition: opacity 0.4s ease;
+    transition-delay: 0s;
+  }
+
+  .scroll-up-enter-from,
+  .scroll-down-leave-to,
+  .scroll-up-leave-to,
+  .scroll-down-enter-from {
+    transform: none;
+  }
+
+  html.intro .s1 .hero > * {
+    animation: none;
+  }
+}
+
+/* ---------- Slidev chrome ---------- */
+/* Slidev pins its nav bar open whenever the window is taller than 16:9 by
+   120px or more (a 16:10 laptop in fullscreen). Keep it hover-only. */
+#slide-container > .absolute.bottom-0.left-0 {
+  opacity: 0 !important;
+}
+
+#slide-container > .absolute.bottom-0.left-0:hover,
+#slide-container > .absolute.bottom-0.left-0:focus-within {
+  opacity: 1 !important;
+}
+
+/* Print and PDF export. The live cube canvas is hidden there, so every page
+   paints its own background and slide 1 gets a still of the cubes. */
+.print-cubes {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 150px;
+  width: 440px;
+  height: 450px;
+  pointer-events: none;
+}
+
+html.is-print .slidev-page {
+  background: var(--bg) !important;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Chrome's PDF output turns large blurred shadows into solid blocks, so
+   print drops every decorative shadow. */
+html.is-print .slidev-page *,
+html.is-print .slidev-page *::before,
+html.is-print .slidev-page *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+html.is-print .print-cubes {
+  display: block;
+}
+
+/* Links added for the PDF (global-bottom.vue): look like the text around
+   them, with a faint lime underline so readers know they can click. */
+a.pdf-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 248, 24, 0.45);
+  text-underline-offset: 2px;
+}

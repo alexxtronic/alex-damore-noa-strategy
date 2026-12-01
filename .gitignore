@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-web
+.slidev
+.DS_Store
+*.local
+exports/
+shots/
+.env*
