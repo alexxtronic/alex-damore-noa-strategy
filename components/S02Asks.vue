@@ -1,267 +1,149 @@
 <script setup lang="ts">
-// Three jobs in one role: each card is one ask from the listing (paraphrased,
-// with its section), what I hear in it, and one line of proof from my CV.
+// Three jobs in one role, as a pixel shooter. Each creature carries one job
+// from the listing. Shoot it and the slot builds what NoA asks for
+// (paraphrased) and where I've done it (from my CV).
 // Source: noastrategy.teamtailor.com/jobs/8293521, read 1 Dec 2026.
-// Arrival: CSS stagger, then the line types in with a blinking cursor.
-import { computed, onBeforeUnmount, ref } from 'vue'
-import { onSlideEnter, onSlideLeave, useNav, useSlideContext } from '@slidev/client'
-import { arrived, departed, onScreen } from '../composables/entrance'
+// Each hit is one Slidev click, so arrows and the wheel fire for you.
+import PixelShooter from './PixelShooter.vue'
+import type { ShooterTarget } from './PixelShooter.vue'
 
-interface Edge {
-  n: string
-  title: string
-  fact: string
-  src: string
-  dev: string
-  add: string
-}
-
-const EDGES: Edge[] = [
+const JOBS = [
   {
     n: '01',
     title: 'Advise',
-    fact: 'Lead client engagements and advise senior stakeholders on business, commercial and marketing strategy. Define the challenge, set direction, make a clear recommendation.',
-    src: 'NoA listing · The position',
-    dev: '“Walk in with a recommendation, not a report.”',
-    add: 'Directed strategy for real estate and financial clients at Renegade.',
+    ask: 'Advise senior stakeholders on business, commercial and marketing strategy.',
+    proof: 'I directed strategy for real estate and financial clients at Renegade.',
+    more: 'My dashboards informed C-level decisions for the Empire State Building.',
   },
   {
     n: '02',
     title: 'Translate',
-    fact: 'Use market insight, research and analysis to inform decisions. Work closely with NoA’s data scientists, and challenge their findings instead of producing them.',
-    src: 'NoA listing · The position · Your profile',
-    dev: '“Make the analysis mean something to the person paying for it.”',
-    add: 'Ran about 5,000 controlled AI prompts for Boligsiden, with my team.',
+    ask: 'Turn research and analysis into a clear recommendation, working with NoA’s data scientists.',
+    proof: 'My team and I ran about 5,000 controlled AI prompts for Boligsiden.',
+    more: 'I delivered their AI integration strategy, including GEO and AEO.',
   },
   {
     n: '03',
     title: 'Build',
-    fact: 'The unit is newly established. Help define its offering and commercial direction, develop client relationships and bring in new business.',
-    src: 'NoA listing · About NoA · The position',
-    dev: '“Build the practice while doing the work.”',
-    add: 'Built a digital strategy practice from scratch at WeThink Social.',
+    ask: 'Help define a newly established unit’s offering, and bring in new business.',
+    proof: 'I built a digital strategy practice from scratch at WeThink Social.',
+    more: 'As a part-time consultant, around value propositions and audience segments.',
   },
 ]
 
-const LINE = 'Business, marketing and data, in one strategist.'
-
-const { isPrintMode } = useNav()
-const { $renderContext } = useSlideContext()
-const live = computed(() => !isPrintMode.value
-  && ['slide', 'presenter'].includes($renderContext?.value ?? 'slide'))
-const reduced = typeof window !== 'undefined'
-  && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-const still = !live.value || reduced
-const shown = ref(still || onScreen('s2'))
-const typed = ref(shown.value ? LINE.length : 0)
-const timers: ReturnType<typeof setTimeout>[] = []
-function clear() {
-  timers.forEach(clearTimeout)
-  timers.length = 0
-}
-function typeIn() {
-  for (let i = 0; i <= LINE.length; i++)
-    timers.push(setTimeout(() => (typed.value = i), 1250 + i * 34))
-}
-onSlideEnter(() => {
-  clear()
-  if (!live.value || reduced || !arrived('s2')) {
-    shown.value = true
-    typed.value = LINE.length
-    return
-  }
-  shown.value = false
-  typed.value = 0
-  timers.push(setTimeout(() => (shown.value = true), 60))
-  typeIn()
-})
-onSlideLeave(() => {
-  clear()
-  departed('s2')
-  if (live.value && !reduced) {
-    timers.push(setTimeout(() => {
-      shown.value = false
-      typed.value = 0
-    }, 1000))
-  }
-})
-onBeforeUnmount(clear)
+// Three lanes across the slide, 352px wide with 24px gaps.
+const TARGETS: ShooterTarget[] = JOBS.map((j, i) => ({
+  x: 88 + i * 376,
+  y: 246,
+  w: 352,
+  h: 340,
+  label: j.title,
+}))
 </script>
 
 <template>
-  <div class="s2a" :class="{ shown }">
-    <div class="cards">
-      <article v-for="(e, i) in EDGES" :key="e.n" class="card" :style="{ '--i': i }">
+  <PixelShooter
+    :targets="TARGETS" channel="noa-s02" :cell="10"
+    gun="bottom" :gun-y="612"
+    :hint="{ y: 680, text: 'Aim and click to fire, or just scroll' }"
+    :score="{ x: 88, y: 680, label: 'Proof' }"
+  >
+    <template #reveal="{ i }">
+      <div class="job">
         <p class="n">
-          {{ e.n }}
+          {{ JOBS[i].n }} <span>{{ JOBS[i].title }}</span>
         </p>
-        <h3>{{ e.title }}</h3>
-        <p class="fact">
-          {{ e.fact }}
+        <p class="k">
+          NoA asks
+        </p>
+        <p class="ask">
+          {{ JOBS[i].ask }}
+        </p>
+        <p class="k mine">
+          My proof
+        </p>
+        <p class="proof">
+          {{ JOBS[i].proof }}
+        </p>
+        <p class="more">
+          {{ JOBS[i].more }}
         </p>
         <p class="src">
-          {{ e.src }}
+          NoA listing · CV
         </p>
-        <div class="dev">
-          <p class="k">
-            What I hear
-          </p>
-          <p class="q">
-            {{ e.dev }}
-          </p>
-        </div>
-        <p class="add">
-          <span class="tag">my proof</span> {{ e.add }}
-        </p>
-      </article>
-    </div>
-    <p class="line">
-      <span class="prompt">&gt;</span> {{ LINE.slice(0, typed) }}<i class="cur">_</i>
-    </p>
-  </div>
+      </div>
+    </template>
+  </PixelShooter>
 </template>
 
 <style scoped>
-.s2a {
-  position: absolute;
-  left: 88px;
-  right: 88px;
-  top: 218px;
-  bottom: 40px;
+.job {
+  height: 100%;
   display: flex;
   flex-direction: column;
+  padding-top: 16px;
+  border-top: 4px solid var(--lime);
 }
 
-.cards {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  padding: 18px 20px 16px;
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--lime);
-  border-radius: 10px;
-  background: var(--panel);
-  opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 0.5s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--i) * 140ms);
-}
-
-.shown .card {
-  opacity: 1;
-  transform: none;
+.job p {
+  margin: 0;
 }
 
 .n {
-  margin: 0;
   font-family: 'Silkscreen', monospace;
-  font-size: 13px;
+  font-size: 14px;
+  letter-spacing: 0.04em;
   color: var(--lime);
 }
 
-h3 {
-  margin: 4px 0 0;
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.15;
+.n span {
+  margin-left: 6px;
   color: var(--text);
 }
 
-.fact {
-  margin: 12px 0 0;
-  font-size: 16px;
-  line-height: 1.42;
+.k {
+  margin-top: 14px !important;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+
+.k.mine {
+  margin-top: 16px !important;
+  color: var(--lime);
+}
+
+.ask {
+  margin-top: 4px !important;
+  min-height: 3.9em;
+  font-size: 15.5px;
+  font-weight: 300;
+  line-height: 1.38;
+  color: #b4b8bf;
+}
+
+.proof {
+  margin-top: 4px !important;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.more {
+  margin-top: 10px !important;
+  font-size: 15.5px;
+  line-height: 1.4;
   color: #d5d8dd;
 }
 
 .src {
-  margin: 8px 0 0;
+  margin-top: auto !important;
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 11.5px;
-  color: var(--grey);
-}
-
-.dev {
-  margin-top: 16px;
-  padding: 12px 14px;
-  border-radius: 6px;
-  background: rgba(184, 248, 24, 0.06);
-}
-
-.dev .k {
-  margin: 0 0 3px;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 10px;
-  color: var(--grey);
-}
-
-.dev .q {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.3;
-  color: var(--lime);
-}
-
-.add {
-  margin: auto 0 0;
-  padding-top: 10px;
-  font-size: 14px;
-  line-height: 1.4;
-  color: #c9ccd1;
-}
-
-.tag {
-  margin-right: 4px;
-  padding: 0 5px;
-  border: 1px solid rgba(184, 248, 24, 0.5);
-  border-radius: 4px;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 10px;
-  color: var(--lime);
-}
-
-.line {
-  margin: 16px 0 0;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 22px;
-  font-weight: 500;
-  color: var(--text);
-  white-space: nowrap;
-}
-
-.prompt {
-  color: var(--lime);
-}
-
-.cur {
-  font-style: normal;
-  color: var(--lime);
-  animation: s2a-blink 1s steps(1) infinite;
-}
-
-@keyframes s2a-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-@media print {
-  .card {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-  .cur {
-    animation: none;
-  }
+  font-size: 10.5px;
+  color: rgba(138, 143, 152, 0.85);
 }
 </style>

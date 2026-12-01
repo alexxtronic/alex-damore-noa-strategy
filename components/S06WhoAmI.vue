@@ -1,13 +1,6 @@
 <script setup lang="ts">
-// Who I am: Alex's portrait redrawn as moving lime code (2D canvas, no
-// WebGL), with past projects on the right.
-// The photo is public/who/me.jpg (or .png / .webp). Until it exists, a
-// generic bust stands in so the slide still works.
-// Facts from the vault (20 Career): agency note (Boligsiden ~5,000
-// prompt variations, co-developed; Novo sentiment dashboard), Renegade note
-// (Empire State Building "to 1.6 million followers in one year"), Global
-// Citizen note ("7x increase in ROAS"). Supabase edge functions (Boligsiden)
-// and the Ahrefs MCP (Novo) were stated by Alex on 24 Nov 2026.
+// Who I am: my portrait redrawn as moving lime code (2D canvas, no WebGL),
+// with past projects on the right. The photo is public/who/me.jpg.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { onSlideEnter, onSlideLeave, useNav, useSlideContext } from '@slidev/client'
 import { arrived, departed, onScreen } from '../composables/entrance'

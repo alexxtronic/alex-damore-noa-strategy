@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // "From analysis to a decision": one piece of work followed from the question
-// to the recommendation (Boligsiden, co-developed with my team), then three
+// to the strategy (Boligsiden, co-developed with my team), then three
 // results and my degree. Facts from my CV, wording kept to what it says:
 // about 5,000 controlled prompts, n8n and Supabase edge functions, "up to
 // 70%" for key accounts, 44% MQL conversion rate for key accounts, 10+ hours
@@ -19,7 +19,7 @@ const STOPS: Stop[] = [
   { n: '01', k: 'The question', title: 'Do AI answers mention Boligsiden?', body: 'Asking a chatbot by hand gives you anecdotes, not a benchmark.' },
   { n: '02', k: 'The method', title: 'About 5,000 controlled prompts', body: 'Run across LLMs with n8n and Supabase edge functions. An agent scans every answer.' },
   { n: '03', k: 'The finding', title: 'A trend on a dashboard', body: 'A repeatable benchmark the client can watch, in place of one-off spot checks.' },
-  { n: '04', k: 'The recommendation', title: 'An AI integration strategy', body: 'Delivered for Boligsiden, including GEO and AEO.' },
+  { n: '04', k: 'The strategy', title: 'An AI integration strategy', body: 'I delivered it for Boligsiden, including GEO and AEO.' },
 ]
 
 const STATS: Stat[] = [
@@ -83,12 +83,9 @@ onSlideEnter(() => {
 onSlideLeave(() => {
   clear()
   departed('s4t')
-  if (live.value && !reduced) {
-    timers.push(setTimeout(() => {
-      step.value = -1
-      count.value = 0
-    }, 1000))
-  }
+  // Land finished: the next real arrival replays the build from the start.
+  step.value = N
+  count.value = 1
 })
 onBeforeUnmount(clear)
 

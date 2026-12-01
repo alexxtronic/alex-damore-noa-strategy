@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Persistent Three.js cube cluster.
+// Persistent Three.js cube cluster. The cubes spell N o A, in NoA's colours
+// (neon yellow, electric blue and white, read from thenorthalliance.com).
 // Everything is driven by one scalar, `progress`:
 //   0 = assembled cluster (slide 1), 1 = fully burst (slide 2 onward).
 // The slide number only sets the target; the render loop tweens toward it,
@@ -29,7 +30,7 @@ const state = {
   target: currentSlideNo.value === 1 ? 0 : 1,
   mounts: 0,
   frames: 0,
-  spinRate: 0.11, // radians per second
+  spinRate: 0.11, // sway clock, per second
   minX: 0, // leftmost cube edge in slide px (debug)
 }
 
@@ -89,7 +90,7 @@ onMounted(() => {
   const el = canvas.value!
   const renderer = new THREE.WebGLRenderer({ canvas: el, antialias: true, alpha: true })
   renderer.setClearColor(0x000000, 0)
-  renderer.toneMapping = THREE.NoToneMapping // keep the lime saturated
+  renderer.toneMapping = THREE.NoToneMapping // keep the colours saturated
 
   const scene = new THREE.Scene()
   const pmrem = new THREE.PMREMGenerator(renderer)
@@ -100,15 +101,15 @@ onMounted(() => {
   const camera = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 100)
   camera.position.set(0, 0, 15)
 
-  const key = new THREE.DirectionalLight(0xf2ffc0, 1.5)
+  const key = new THREE.DirectionalLight(0xffffff, 1.3)
   key.position.set(4, 6, 8)
-  const fill = new THREE.DirectionalLight(0x2bff5a, 0.5)
+  const fill = new THREE.DirectionalLight(0x2a4eef, 0.35)
   fill.position.set(-6, -3, 4)
-  scene.add(key, fill, new THREE.AmbientLight(0x1b3a10, 0.4))
+  scene.add(key, fill, new THREE.AmbientLight(0x20242c, 0.5))
 
-  // Glossy lime with a fresnel rim, so rounded edges read brighter
-  // without paying for transmission.
-  function makeMaterial(color: number, emissive: number) {
+  // Glossy with a fresnel rim, so rounded edges read brighter without paying
+  // for transmission. `rim` is the glow colour as a GLSL vec3.
+  function makeMaterial(color: number, emissive: number, rim: string) {
     const m = new THREE.MeshPhysicalMaterial({
       color,
       emissive,
@@ -133,17 +134,15 @@ onMounted(() => {
         float mid = ap.x + ap.y + ap.z - max(ap.x, max(ap.y, ap.z)) - min(ap.x, min(ap.y, ap.z));
         float edge = smoothstep(0.37, 0.46, mid);
         float rim = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0);
-        totalEmissiveRadiance += vec3(0.78, 1.0, 0.05) * (edge * 0.55 + rim * 0.8);`,
+        totalEmissiveRadiance += ${rim} * (edge * 0.55 + rim * 0.8);`,
         )
     }
     return m
   }
-  const materials = [
-    makeMaterial(0x9FDB0A, 0x3a5c00),
-    makeMaterial(0x6FCB08, 0x245a00),
-    makeMaterial(0x35B506, 0x0f5200),
-    makeMaterial(0x1E9E05, 0x084a00),
-  ]
+  const WHITE = makeMaterial(0xE6E8EC, 0x34363A, 'vec3(0.9, 0.92, 0.96)')
+  const YELLOW = makeMaterial(0xE4FB00, 0x4C5400, 'vec3(0.89, 0.98, 0.0)')
+  const BLUE = makeMaterial(0x1032CF, 0x06155C, 'vec3(0.16, 0.31, 0.94)')
+  const materials = [WHITE, YELLOW, BLUE]
 
   const geometry = new RoundedBoxGeometry(1, 1, 1, 5, 0.14)
   const cluster = new THREE.Group()
@@ -151,49 +150,58 @@ onMounted(() => {
   pivot.add(cluster)
   scene.add(pivot)
 
-  const rand = mulberry32(20261123)
-  const N = 4
+  const rand = mulberry32(20261201)
   const STEP = 1.2
+  // The wordmark on a 13 x 5 grid: N, a raised ring for the o, A.
+  const GLYPHS: { col: number, front: THREE.Material, rows: string[] }[] = [
+    { col: 0, front: WHITE, rows: ['#..#', '##.#', '#.##', '#..#', '#..#'] },
+    { col: 5, front: YELLOW, rows: ['###', '#.#', '###'] },
+    { col: 9, front: WHITE, rows: ['.##.', '#..#', '####', '#..#', '#..#'] },
+  ]
+  const COLS = 13
+  const ROWS = 5
   const cubes: Cube[] = []
-  for (let x = 0; x < N; x++) {
-    for (let y = 0; y < N; y++) {
-      for (let z = 0; z < N; z++) {
-        if (rand() < 0.3)
-          continue // gaps, like the reference
-        const home = new THREE.Vector3(
-          (x - (N - 1) / 2) * STEP + (rand() - 0.5) * 0.3,
-          (y - (N - 1) / 2) * STEP + (rand() - 0.5) * 0.3,
-          (z - (N - 1) / 2) * STEP + (rand() - 0.5) * 0.3,
-        )
-        // Lighter lime toward the bottom, deeper green toward the top.
-        const tone = clamp01(y / (N - 1) + (rand() - 0.5) * 0.5)
-        const mesh = new THREE.Mesh(geometry, materials[Math.min(3, Math.floor(tone * 4))])
-        const s = 0.92 + rand() * 0.16
-        mesh.userData.size = s
-        mesh.rotation.set((rand() - 0.5) * 0.12, (rand() - 0.5) * 0.12, (rand() - 0.5) * 0.12)
-        const dir = home.clone().add(new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).multiplyScalar(1.4))
-        if (dir.lengthSq() < 0.01)
-          dir.set(rand() - 0.5, rand() - 0.5, 1)
-        dir.normalize()
-        cubes.push({
-          mesh,
-          home,
-          dir,
-          dist: 9 + rand() * 9,
-          delay: (home.length() / 3.2) * 0.12 + rand() * 0.16,
-          spinAxis: new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize(),
-          spin: (rand() < 0.5 ? -1 : 1) * (2.5 + rand() * 4),
-          baseQuat: mesh.quaternion.clone(),
-        })
-        cluster.add(mesh)
+  for (const g of GLYPHS) {
+    g.rows.forEach((row, r) => {
+      for (let k = 0; k < row.length; k++) {
+        if (row[k] !== '#')
+          continue
+        // Two deep: the letter in front, an electric-blue layer behind it.
+        for (const layer of [0, 1]) {
+          const home = new THREE.Vector3(
+            (g.col + k - (COLS - 1) / 2) * STEP + (rand() - 0.5) * 0.1,
+            ((ROWS - 1) / 2 - r) * STEP + (rand() - 0.5) * 0.1,
+            (0.5 - layer) * STEP + (rand() - 0.5) * 0.16,
+          )
+          const mesh = new THREE.Mesh(geometry, layer === 0 ? g.front : BLUE)
+          const s = 0.94 + rand() * 0.12
+          mesh.userData.size = s
+          mesh.rotation.set((rand() - 0.5) * 0.08, (rand() - 0.5) * 0.08, (rand() - 0.5) * 0.08)
+          const dir = home.clone().add(new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).multiplyScalar(2.4))
+          if (dir.lengthSq() < 0.01)
+            dir.set(rand() - 0.5, rand() - 0.5, 1)
+          dir.normalize()
+          cubes.push({
+            mesh,
+            home,
+            dir,
+            dist: 14 + rand() * 16,
+            delay: (home.length() / 8) * 0.12 + rand() * 0.16,
+            spinAxis: new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize(),
+            spin: (rand() < 0.5 ? -1 : 1) * (2.5 + rand() * 4),
+            baseQuat: mesh.quaternion.clone(),
+          })
+          cluster.add(mesh)
+        }
       }
-    }
+    })
   }
   ;(state as any).count = cubes.length
 
-  const HOME_X = 4.9
-  cluster.scale.setScalar(0.76)
-  cluster.rotation.set(0.42, -0.62, 0.08)
+  const HOME_X = 3.95
+  const HOME_Y = 0.9
+  cluster.scale.setScalar(0.35)
+  cluster.rotation.set(0.2, -0.44, 0)
 
   // Renderer size follows the on-screen size of the (CSS-scaled) slide box.
   let lastSig = ''
@@ -244,10 +252,11 @@ onMounted(() => {
       c.mesh.visible = s > 0.002
     }
     // The whole cluster drifts up as it bursts, the way a page scrolls away.
-    pivot.position.set(HOME_X + mouse.sx * 0.18, easeInOut(p) * 2.4 - mouse.sy * 0.14, 0)
+    pivot.position.set(HOME_X + mouse.sx * 0.18, HOME_Y + easeInOut(p) * 2.4 - mouse.sy * 0.14, 0)
     pivot.rotation.set(mouse.sy * 0.1, mouse.sx * 0.16, 0)
-    cluster.rotation.y = -0.62 + spinT
-    cluster.rotation.x = 0.42 + Math.sin(spinT * 0.7) * 0.08
+    // A slow sway, never a full turn: the wordmark has to stay readable.
+    cluster.rotation.y = -0.44 + Math.sin(spinT * 4.5) * 0.14
+    cluster.rotation.x = 0.2 + Math.sin(spinT * 3.1) * 0.05
   }
 
   // Dev-only: leftmost point of the assembled cluster, in 1280px slide units.

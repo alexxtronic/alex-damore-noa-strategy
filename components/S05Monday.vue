@@ -11,7 +11,7 @@ import { INK, ease, easeOut, lerp, span, toWorld, useLineArt } from './LineArt'
 import { prefersReducedMotion, seeded } from './PixelKit'
 
 const ITEMS = [
-  { do: 'Listen to the five agencies.', check: '&Co, NoA Ignite, Bold, NoA Health and NoA Connect. Check: I can say where each one needs strategy, and where it goes missing today.' },
+  { do: 'Listen to the Danish agencies.', check: '&Co, NoA Ignite, Bold, NoA Health and NoA Connect. Check: I can say where each one needs strategy, and where it goes missing today.' },
   { do: 'Name the unit’s first offers.', check: 'Two or three, shaped with the data scientists. Check: each one fits on a page a client can say yes to.' },
   { do: 'Take one to a client.', check: 'Starting with a client NoA already has. Check: one paid engagement that began in the unit.' },
 ]

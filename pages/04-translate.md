@@ -5,7 +5,7 @@ class: p-04
 
 <div class="head">
   <h1>From analysis to a decision.</h1>
-  <h2>NoA wants a strategist who works with its data specialists, not one who replaces them. That&rsquo;s how I worked on Boligsiden.</h2>
+  <h2>NoA wants a strategist who turns analysis into a recommendation. Here&rsquo;s one project, built with my team, from the question to the strategy.</h2>
 </div>
 
 <S04Translate />

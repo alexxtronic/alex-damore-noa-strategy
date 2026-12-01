@@ -1,11 +1,12 @@
 ---
 layout: bare
 class: p-02
+clicks: 3
 ---
 
 <div class="head">
   <h1>Three jobs in one role.</h1>
-  <h2>I read the listing as three jobs: advise the people who decide, turn analysis into a direction, and help build the unit. I&rsquo;ve done each one.</h2>
+  <h2>I read the listing as three jobs. Shoot one down to see what NoA asks for, and where I&rsquo;ve already done it.</h2>
 </div>
 
 <S02Asks />

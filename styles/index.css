@@ -83,6 +83,11 @@ body,
   text-shadow: 0 0 40px rgba(8, 9, 10, 0.9);
 }
 
+/* Slide 1 borrows NoA's own yellow, to sit with the cube wordmark. */
+.s1 .hero .lime {
+  color: #e4fb00;
+}
+
 .s1 .hero h2 {
   margin-top: 36px;
   font-size: 30px;

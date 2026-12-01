@@ -64,8 +64,8 @@ onSlideEnter(() => {
 onSlideLeave(() => {
   clear()
   departed('s3')
-  if (live.value && !reduced)
-    timers.push(setTimeout(() => (step.value = -1), 1000))
+  // Land finished: the next real arrival replays the climb from the start.
+  step.value = N
 })
 onBeforeUnmount(clear)
 
