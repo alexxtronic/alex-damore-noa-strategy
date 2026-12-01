@@ -6,7 +6,8 @@ clicks: 3
 
 <div class="head">
   <h1>Three jobs in one role.</h1>
-  <h2>I read the listing as three jobs. Shoot one down to see what NoA asks for, and where I&rsquo;ve already done it.</h2>
+  <h2 class="live-only">I read the listing as three jobs. Shoot one down to see what NoA asks for, and where I&rsquo;ve already done it.</h2>
+  <h2 class="print-only">I read the listing as three jobs. Here&rsquo;s what NoA asks for in each, and where I&rsquo;ve already done it.</h2>
 </div>
 
 <S02Asks />

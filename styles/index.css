@@ -198,10 +198,10 @@ html.intro .s1 .hero > .quiet {
 .print-cubes {
   display: none;
   position: absolute;
-  right: 0;
-  top: 150px;
-  width: 440px;
-  height: 450px;
+  left: 700px;
+  top: 140px;
+  width: 580px;
+  height: 280px;
   pointer-events: none;
 }
 
@@ -222,6 +222,31 @@ html.is-print .slidev-page *::after {
 
 html.is-print .print-cubes {
   display: block;
+}
+
+/* PDF only: where to find the animated deck, bottom left of slide 1. */
+.live-link {
+  position: absolute;
+  left: 88px;
+  bottom: 30px;
+  margin: 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--grey);
+}
+
+/* Text that differs between the live deck and the PDF (for example a line
+   that tells the reader to click something). */
+.print-only {
+  display: none !important;
+}
+
+html.is-print .print-only {
+  display: block !important;
+}
+
+html.is-print .live-only {
+  display: none !important;
 }
 
 /* Links added for the PDF (global-bottom.vue): look like the text around
